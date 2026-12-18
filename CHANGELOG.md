@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+
 ### Added
 
 - First version of the Prix du propane / GPL citerne integration: GPL tank device (price per kg, planned refill cost, full tank cost) for Antargaz, Primagaz and Butagaz, with an optional https price feed and a fixed-price override.
@@ -24,4 +26,5 @@ the notes of the version's GitHub Release.
 
 - The SDK is at its latest version (`@gladysassistant/integration-sdk` 0.16.1).
 
-[Unreleased]: https://github.com/gboulvin/gladys-prix-du-propane-gpl-citerne/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-prix-du-propane-gpl-citerne/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-prix-du-propane-gpl-citerne/releases/tag/v1.1.0
