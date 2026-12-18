@@ -3,177 +3,424 @@
   "type": "device",
   "name": "Prix du propane / GPL citerne",
   "description": {
-    "en": "Coût d'une citerne GPL (Antargaz, Primagaz, Butagaz) à partir des barèmes publiés",
-    "fr": "Intégration Prix du propane / GPL citerne pour Gladys Assistant.",
-    "de": "Prix du propane / GPL citerne-Integration für Gladys Assistant.",
-    "es": "Integración de Prix du propane / GPL citerne para Gladys Assistant."
+    "en": "Cost of a propane tank refill (Antargaz, Primagaz, Butagaz) from published price scales",
+    "fr": "Coût d'une citerne GPL (Antargaz, Primagaz, Butagaz) d'après les barèmes publiés",
+    "de": "Kosten einer Gastank-Füllung (Antargaz, Primagaz, Butagaz) nach veröffentlichten Tarifen",
+    "es": "Coste de una cisterna de GLP (Antargaz, Primagaz, Butagaz) según las tarifas publicadas"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-prix-du-propane-gpl-citerne:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-prix-du-propane-gpl-citerne/main/cover.png",
   "categories": ["energy"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
+      "description": {
+        "en": "Pick your supplier and describe your tank: the cost of a refill is computed from the price per kg. Without a price feed, an indicative reference scale is used.",
+        "fr": "Choisissez votre fournisseur et décrivez votre citerne : le coût du plein est calculé à partir du prix au kg. Sans flux de prix, un barème de référence indicatif est utilisé.",
+        "de": "Wählen Sie Ihren Anbieter und beschreiben Sie Ihren Tank: Die Füllkosten werden aus dem Preis pro kg berechnet. Ohne Preisfeed wird ein Referenztarif verwendet.",
+        "es": "Elija su proveedor y describa su cisterna: el coste de la recarga se calcula con el precio por kg. Sin fuente de precios se usa una tarifa de referencia indicativa."
+      }
+    },
+    {
+      "key": "supplier",
+      "type": "select",
+      "label": {
+        "en": "Supplier",
+        "fr": "Fournisseur",
+        "de": "Anbieter",
+        "es": "Proveedor"
+      },
+      "required": true,
+      "default": "antargaz",
+      "options": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "value": "antargaz",
+          "label": {
+            "en": "Antargaz",
+            "fr": "Antargaz",
+            "de": "Antargaz",
+            "es": "Antargaz"
+          }
+        },
+        {
+          "value": "primagaz",
+          "label": {
+            "en": "Primagaz",
+            "fr": "Primagaz",
+            "de": "Primagaz",
+            "es": "Primagaz"
+          }
+        },
+        {
+          "value": "butagaz",
+          "label": {
+            "en": "Butagaz",
+            "fr": "Butagaz",
+            "de": "Butagaz",
+            "es": "Butagaz"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
+      "key": "tank_capacity_l",
       "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "Tank capacity (L)",
+        "fr": "Capacité de la citerne (L)",
+        "de": "Tankvolumen (L)",
+        "es": "Capacidad de la cisterna (L)"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "description": {
+        "en": "Water capacity of the tank, written on its plate.",
+        "fr": "Capacité en eau de la citerne, inscrite sur sa plaque.",
+        "de": "Wasserinhalt des Tanks, auf dem Typenschild angegeben.",
+        "es": "Capacidad en agua de la cisterna, indicada en su placa."
+      },
+      "placeholder": {
+        "en": "e.g. 1000",
+        "fr": "ex. 1000",
+        "de": "z. B. 1000",
+        "es": "p. ej. 1000"
+      },
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "default": 1000,
+      "min": 100,
+      "max": 10000
     },
     {
-      "key": "longitude",
+      "key": "current_level_percent",
       "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "Current level (%)",
+        "fr": "Niveau actuel (%)",
+        "de": "Aktueller Füllstand (%)",
+        "es": "Nivel actual (%)"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "description": {
+        "en": "What is left in the tank, read on the gauge.",
+        "fr": "Ce qui reste dans la citerne, lu sur la jauge.",
+        "de": "Restmenge im Tank, am Füllstandsanzeiger abgelesen.",
+        "es": "Lo que queda en la cisterna, leído en el indicador."
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": 20,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "key": "target_level_percent",
+      "type": "number",
+      "label": {
+        "en": "Target level (%)",
+        "fr": "Niveau visé (%)",
+        "de": "Ziel-Füllstand (%)",
+        "es": "Nivel objetivo (%)"
+      },
+      "description": {
+        "en": "Level after the refill (85 % at most, the legal limit).",
+        "fr": "Niveau après le plein (85 % au maximum, limite légale).",
+        "de": "Füllstand nach dem Befüllen (maximal 85 %, gesetzliche Grenze).",
+        "es": "Nivel tras la recarga (85 % como máximo, límite legal)."
+      },
+      "required": false,
+      "default": 80,
+      "min": 0,
+      "max": 85
+    },
+    {
+      "key": "prices_url",
+      "type": "string",
+      "label": {
+        "en": "Price feed URL (optional)",
+        "fr": "URL du flux de prix (facultatif)",
+        "de": "Preisfeed-URL (optional)",
+        "es": "URL de la fuente de precios (opcional)"
+      },
+      "description": {
+        "en": "HTTPS address of a JSON like {\"antargaz\": 2.05, \"primagaz\": 1.98, \"butagaz\": 2.1} in € per kg.",
+        "fr": "Adresse HTTPS d'un JSON du type {\"antargaz\": 2.05, \"primagaz\": 1.98, \"butagaz\": 2.1} en € par kg.",
+        "de": "HTTPS-Adresse eines JSON wie {\"antargaz\": 2.05, \"primagaz\": 1.98, \"butagaz\": 2.1} in € pro kg.",
+        "es": "Dirección HTTPS de un JSON como {\"antargaz\": 2.05, \"primagaz\": 1.98, \"butagaz\": 2.1} en € por kg."
+      },
+      "placeholder": {
+        "en": "https://example.com/prices.json",
+        "fr": "https://exemple.fr/prix.json",
+        "de": "https://beispiel.de/preise.json",
+        "es": "https://ejemplo.es/precios.json"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "price_per_kg_override",
+      "type": "number",
+      "label": {
+        "en": "Fixed price per kg (€)",
+        "fr": "Prix fixe au kg (€)",
+        "de": "Fester Preis pro kg (€)",
+        "es": "Precio fijo por kg (€)"
+      },
+      "description": {
+        "en": "Your contract price. 0 uses the scale of the supplier.",
+        "fr": "Votre prix contractuel. 0 utilise le barème du fournisseur.",
+        "de": "Ihr Vertragspreis. 0 verwendet den Tarif des Anbieters.",
+        "es": "Su precio de contrato. 0 usa la tarifa del proveedor."
+      },
+      "required": false,
+      "default": 0,
+      "min": 0,
+      "max": 20
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often prices are read, in seconds (10 minutes minimum).",
+        "fr": "Fréquence de lecture des prix, en secondes (10 minutes minimum).",
+        "de": "Wie oft Preise gelesen werden, in Sekunden (mindestens 10 Minuten).",
+        "es": "Frecuencia de lectura de precios, en segundos (10 minutos como mínimo)."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 3600,
+      "min": 600,
+      "max": 86400
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "refresh_prices",
+      "label": {
+        "en": "Refresh prices now",
+        "fr": "Actualiser les prix maintenant",
+        "de": "Preise jetzt aktualisieren",
+        "es": "Actualizar precios ahora"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "price_changed",
+      "label": {
+        "en": "Propane price changed",
+        "fr": "Prix du propane modifié",
+        "de": "Propanpreis geändert",
+        "es": "Precio del propano modificado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The price per kg changed since the last reading.",
+        "fr": "Le prix au kg a changé depuis la dernière lecture.",
+        "de": "Der Preis pro kg hat sich seit der letzten Messung geändert.",
+        "es": "El precio por kg cambió desde la última lectura."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Tank",
+            "fr": "Citerne",
+            "de": "Tank",
+            "es": "Cisterna"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "supplier",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Supplier",
+            "fr": "Fournisseur",
+            "de": "Anbieter",
+            "es": "Proveedor"
+          }
+        },
+        {
+          "key": "old_price",
+          "type": "number",
+          "label": {
+            "en": "Previous price per kg",
+            "fr": "Ancien prix au kg",
+            "de": "Bisheriger Preis pro kg",
+            "es": "Precio anterior por kg"
+          }
+        },
+        {
+          "key": "new_price",
+          "type": "number",
+          "label": {
+            "en": "New price per kg",
+            "fr": "Nouveau prix au kg",
+            "de": "Neuer Preis pro kg",
+            "es": "Nuevo precio por kg"
+          }
+        },
+        {
+          "key": "refill_cost",
+          "type": "number",
+          "label": {
+            "en": "Planned refill cost",
+            "fr": "Coût du plein prévu",
+            "de": "Kosten der geplanten Füllung",
+            "es": "Coste de la recarga prevista"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_prices",
+      "label": {
+        "en": "Refresh propane prices",
+        "fr": "Actualiser les prix du propane",
+        "de": "Propanpreise aktualisieren",
+        "es": "Actualizar precios del propano"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Read the price now and update the tank costs.",
+        "fr": "Lit le prix maintenant et met à jour les coûts de la citerne.",
+        "de": "Liest den Preis jetzt und aktualisiert die Tankkosten.",
+        "es": "Lee el precio ahora y actualiza los costes de la cisterna."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "price_per_kg",
+          "type": "number",
+          "label": {
+            "en": "Price per kg",
+            "fr": "Prix au kg",
+            "de": "Preis pro kg",
+            "es": "Precio por kg"
+          }
+        },
+        {
+          "key": "refill_cost",
+          "type": "number",
+          "label": {
+            "en": "Refill cost",
+            "fr": "Coût du plein",
+            "de": "Füllkosten",
+            "es": "Coste de la recarga"
+          }
+        }
+      ]
+    },
+    {
+      "key": "estimate_refill",
+      "label": {
+        "en": "Estimate a refill cost",
+        "fr": "Estimer le coût d'un plein",
+        "de": "Füllkosten schätzen",
+        "es": "Estimar el coste de una recarga"
+      },
+      "description": {
+        "en": "Cost between two levels; defaults to the configured ones.",
+        "fr": "Coût entre deux niveaux ; par défaut ceux configurés.",
+        "de": "Kosten zwischen zwei Füllständen; Standard sind die konfigurierten.",
+        "es": "Coste entre dos niveles; por defecto los configurados."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "current_level_percent",
+          "type": "number",
+          "label": {
+            "en": "Current level (%)",
+            "fr": "Niveau actuel (%)",
+            "de": "Aktueller Füllstand (%)",
+            "es": "Nivel actual (%)"
+          },
+          "required": false,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "target_level_percent",
+          "type": "number",
+          "label": {
+            "en": "Target level (%)",
+            "fr": "Niveau visé (%)",
+            "de": "Ziel-Füllstand (%)",
+            "es": "Nivel objetivo (%)"
+          },
+          "required": false,
+          "min": 0,
+          "max": 100
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "cost",
+          "type": "number",
+          "label": {
+            "en": "Cost (€)",
+            "fr": "Coût (€)",
+            "de": "Kosten (€)",
+            "es": "Coste (€)"
+          }
+        },
+        {
+          "key": "mass_kg",
+          "type": "number",
+          "label": {
+            "en": "Mass (kg)",
+            "fr": "Masse (kg)",
+            "de": "Menge (kg)",
+            "es": "Masa (kg)"
+          }
+        },
+        {
+          "key": "price_per_kg",
+          "type": "number",
+          "label": {
+            "en": "Price per kg",
+            "fr": "Prix au kg",
+            "de": "Preis pro kg",
+            "es": "Precio por kg"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "tank_cost",
+      "label": {
+        "en": "Propane tank cost",
+        "fr": "Coût de la citerne GPL",
+        "de": "Kosten des Gastanks",
+        "es": "Coste de la cisterna GLP"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Planned refill cost, price per kg, supplier and a refresh button.",
+        "fr": "Coût du plein prévu, prix au kg, fournisseur et bouton d'actualisation.",
+        "de": "Geplante Füllkosten, Preis pro kg, Anbieter und Aktualisierungsknopf.",
+        "es": "Coste de la recarga prevista, precio por kg, proveedor y botón de actualizar."
+      },
+      "icon": "flame",
+      "action_timeout_seconds": 30
     }
-  ]
+  ],
+  "countries": ["FR"]
 }
