@@ -12,6 +12,16 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Prix du propane / GPL citerne integration, created from the Gladys JavaScript template.
+- First version of the Prix du propane / GPL citerne integration: GPL tank device (price per kg, planned refill cost, full tank cost) for Antargaz, Primagaz and Butagaz, with an optional https price feed and a fixed-price override.
+- Scene trigger `price_changed`, scene actions `refresh_prices` and `estimate_refill`, dashboard widget `tank_cost`.
+- Manifest texts and documentation in English, French, German and Spanish; new cover image.
+
+### Removed
+
+- The template demo devices, the Open-Meteo weather example and their manifest entries, tests and documentation.
+
+### Changed
+
+- The SDK is at its latest version (`@gladysassistant/integration-sdk` 0.16.1).
 
 [Unreleased]: https://github.com/gboulvin/gladys-prix-du-propane-gpl-citerne/commits/main

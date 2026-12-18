@@ -1,41 +1,33 @@
-// -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
-//
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
-//
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
-// -----------------------------------------------------------------------------
+// Scene actions, keyed like the manifest `scene_actions`.
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { tank } from './devices/tank.js';
+import { computeRefill, resolvePricePerKg } from './prices.js';
 
 const logger = createLogger({ name: 'scenes' });
 
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  // Re-read the price now and publish the states.
+  async refresh_prices(gladys, { config }) {
+    logger.info('Scene action refresh_prices');
+    const r = await tank.refresh(gladys, config, { notify: false });
+    return { price_per_kg: r.price, refill_cost: r.refill.cost };
+  },
+
+  // Cost of a refill between two levels (defaults: the configured ones).
+  async estimate_refill(gladys, { fields, config }) {
+    const current = Number(fields.current_level_percent ?? config.current_level_percent);
+    const target = Number(fields.target_level_percent ?? config.target_level_percent);
+    if (![current, target].every((n) => Number.isFinite(n) && n >= 0 && n <= 100)) {
+      throw new Error('Levels must be between 0 and 100');
+    }
+    const { price } = await resolvePricePerKg(config);
+    const r = computeRefill({
+      capacityL: config.tank_capacity_l,
+      currentPercent: current,
+      targetPercent: Math.min(target, 85),
+      pricePerKg: price,
+    });
+    return { cost: r.cost, mass_kg: r.kg, price_per_kg: price };
   },
 };
