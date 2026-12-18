@@ -1,16 +1,18 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Prix du propane / GPL citerne",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Coût d'une citerne GPL (Antargaz, Primagaz, Butagaz) à partir des barèmes publiés",
+    "fr": "Intégration Prix du propane / GPL citerne pour Gladys Assistant.",
+    "de": "Prix du propane / GPL citerne-Integration für Gladys Assistant.",
+    "es": "Integración de Prix du propane / GPL citerne para Gladys Assistant."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/gboulvin/gladys-prix-du-propane-gpl-citerne:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
+  "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-prix-du-propane-gpl-citerne/main/cover.png",
+  "categories": ["energy"],
   "transports": ["local", "cloud"],
   "config_schema": [
     {
